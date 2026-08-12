@@ -12,6 +12,7 @@ import {
   Check,
 } from "lucide-react";
 import { useCart } from "../../context/CartContext";
+import toast from "react-hot-toast";
 
 /* ══════════════════════════════════════════════════════════════
    Product Type & Dummy Data
@@ -208,6 +209,9 @@ export default function ProductPage({
       price: product.price,
       image: product.image,
     });
+    // Trigger premium toast
+    toast.success("Added to your Vanguard Cart!");
+    
     // Visual feedback: swap button text for 1.5 seconds
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);

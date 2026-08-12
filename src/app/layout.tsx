@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { CartProvider } from "./context/CartContext";
 import FloatingAIStylist from "./components/FloatingAIStylist";
+import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
 const inter = Inter({
@@ -33,6 +34,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CartProvider>
             {children}
             <FloatingAIStylist />
+            <Toaster 
+              position="top-center" 
+              toastOptions={{ 
+                className: "bg-white text-gray-900 dark:bg-gray-900 dark:text-white border border-gray-100 dark:border-gray-800 shadow-xl rounded-2xl",
+                success: {
+                  iconTheme: { primary: "#E60000", secondary: "white" }
+                }
+              }} 
+            />
           </CartProvider>
         </ThemeProvider>
       </body>

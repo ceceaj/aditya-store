@@ -146,13 +146,26 @@ function formatIDR(amount: number): string {
 /* ══════════════════════════════════════════════════════════════
    ProductGrid Component
    ══════════════════════════════════════════════════════════════ */
-export default function ProductGrid() {
+interface ProductGridProps {
+  searchQuery?: string;
+}
+
+export default function ProductGrid({ searchQuery = "" }: ProductGridProps) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
 
-  const filtered =
+  // 1. Filter by category
+  let filtered =
     activeCategory === "All"
       ? PRODUCTS
       : PRODUCTS.filter((p) => p.category === activeCategory);
+
+  // 2. Filter by search query
+  if (searchQuery) {
+    const lowerQuery = searchQuery.toLowerCase();
+    filtered = filtered.filter((p) =>
+      p.name.toLowerCase().includes(lowerQuery)
+    );
+  }
 
   return (
     <section id="products" className="bg-white dark:bg-[#0a0a0a] transition-colors duration-300 py-16 sm:py-20 lg:py-24">
@@ -188,59 +201,95 @@ export default function ProductGrid() {
           })}
         </div>
 
-        {/* ── Product Grid ───────────────────────────────── */}
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
-          {filtered.map((product, index) => (
-            <Link
-              href={`/product/${product.id}`}
-              key={product.id}
-              className={`group animate-fade-in-up stagger-${index + 1} cursor-pointer`}
+        {/* ── Search Header ──────────────────────────────── */}
+        {searchQuery && (
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 border-t border-[#F3F4F6] dark:border-gray-800 pt-8 text-center">
+            <p className="text-lg text-[#111827] dark:text-gray-100">
+              Showing results for: <span className="font-bold">"{searchQuery}"</span>
+            </p>
+            <Link 
+              href="/"
+              className="text-sm font-semibold text-[#E60000] hover:text-[#CC0000] transition-colors"
             >
-              <div className="relative overflow-hidden rounded-2xl bg-[#F3F4F6] dark:bg-gray-800/80 dark:border dark:border-gray-800 transition-colors">
-                {/* Product image */}
-                <div className="relative aspect-square">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  />
-                </div>
-
-                {/* Hover overlay with Add to Cart */}
-                <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <button className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#111827] shadow-lg transition-all duration-300 hover:bg-[#E60000] hover:text-white active:scale-95">
-                    <ShoppingBag size={16} strokeWidth={1.5} />
-                    Add to Cart
-                  </button>
-                </div>
-
-                {/* Category badge */}
-                <div className="absolute left-3 top-3 rounded-full bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm px-3 py-1 border dark:border-gray-700">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-gray-300">
-                    {product.category}
-                  </span>
-                </div>
-              </div>
-
-              {/* Product info */}
-              <div className="mt-3.5 px-1">
-                <h3 className="truncate text-sm font-bold text-[#111827] dark:text-white sm:text-base">
-                  {product.name}
-                </h3>
-                <div className="mt-1 flex items-center justify-between">
-                  <p className="text-xs font-medium uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
-                    {product.category}
-                  </p>
-                  <p className="text-sm font-bold text-[#111827] dark:text-white">
-                    {formatIDR(product.price)}
-                  </p>
-                </div>
-              </div>
+              Clear Search
             </Link>
-          ))}
-        </div>
+          </div>
+        )}
+
+        {/* ── Product Grid or Empty State ────────────────── */}
+        {filtered.length === 0 ? (
+          <div className="mt-16 flex flex-col items-center justify-center text-center">
+             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#F3F4F6] dark:bg-gray-800">
+               <ShoppingBag size={32} className="text-[#9CA3AF] dark:text-gray-500" strokeWidth={1.5} />
+             </div>
+             <p className="mt-6 text-xl font-bold text-[#111827] dark:text-white">
+               No products found matching your bold style.
+             </p>
+             <p className="mt-2 text-[#6B7280] dark:text-gray-400">
+               Try adjusting your search or browse our full collection.
+             </p>
+             <Link 
+               href="/"
+               onClick={() => setActiveCategory("All")}
+               className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] dark:border-gray-800 bg-white dark:bg-[#0a0a0a] px-6 py-2.5 text-sm font-medium text-[#6B7280] dark:text-gray-400 transition-all duration-200 hover:border-[#111827] dark:hover:border-gray-500 hover:text-[#111827] dark:hover:text-gray-200"
+             >
+               Clear Search
+             </Link>
+          </div>
+        ) : (
+          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
+            {filtered.map((product, index) => (
+              <Link
+                href={`/product/${product.id}`}
+                key={product.id}
+                className={`group animate-fade-in-up stagger-${index + 1} cursor-pointer`}
+              >
+                <div className="relative overflow-hidden rounded-2xl bg-[#F3F4F6] dark:bg-gray-800/80 dark:border dark:border-gray-800 transition-colors">
+                  {/* Product image */}
+                  <div className="relative aspect-square">
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      fill
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    />
+                  </div>
+
+                  {/* Hover overlay with Add to Cart */}
+                  <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <button className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#111827] shadow-lg transition-all duration-300 hover:bg-[#E60000] hover:text-white active:scale-95">
+                      <ShoppingBag size={16} strokeWidth={1.5} />
+                      Add to Cart
+                    </button>
+                  </div>
+
+                  {/* Category badge */}
+                  <div className="absolute left-3 top-3 rounded-full bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm px-3 py-1 border dark:border-gray-700">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-gray-300">
+                      {product.category}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Product info */}
+                <div className="mt-3.5 px-1">
+                  <h3 className="truncate text-sm font-bold text-[#111827] dark:text-white sm:text-base">
+                    {product.name}
+                  </h3>
+                  <div className="mt-1 flex items-center justify-between">
+                    <p className="text-xs font-medium uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                      {product.category}
+                    </p>
+                    <p className="text-sm font-bold text-[#111827] dark:text-white">
+                      {formatIDR(product.price)}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
 
         {/* ── View All CTA ───────────────────────────────── */}
         {activeCategory !== "All" && (

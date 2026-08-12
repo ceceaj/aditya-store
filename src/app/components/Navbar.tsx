@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Search, ShoppingBag, Menu, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
@@ -11,7 +12,9 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const { cartCount } = useCart();
+  const router = useRouter();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -58,11 +61,32 @@ export default function Navbar() {
           ))}
         </ul>
 
-        {/* ── Right Icons ─────────────────────────────── */}
-        <div className="flex items-center gap-1">
+        {/* ── Right Icons & Search ─────────────────────── */}
+        <div className="flex items-center gap-1 md:gap-3">
+          {/* Search Bar */}
+          <form 
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (searchQuery.trim()) {
+                router.push(`/?q=${encodeURIComponent(searchQuery)}`);
+              }
+            }}
+            className="hidden sm:flex relative items-center"
+          >
+            <input 
+              type="text" 
+              placeholder="Search bold gear..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-10 w-48 lg:w-64 rounded-full bg-[#F3F4F6] dark:bg-gray-800/80 px-4 pl-10 text-sm text-[#111827] dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E60000]/50 transition-all"
+            />
+            <Search size={16} strokeWidth={1.5} className="absolute left-3.5 text-[#6B7280] dark:text-gray-400" />
+          </form>
+
+          {/* Mobile Search Icon (optional, could expand in the future) */}
           <button
             aria-label="Search"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B7280] dark:text-gray-400 transition-colors duration-200 hover:bg-[#F3F4F6] hover:text-[#111827] dark:hover:bg-gray-800 dark:hover:text-gray-100"
+            className="sm:hidden flex h-10 w-10 items-center justify-center rounded-full text-[#6B7280] dark:text-gray-400 transition-colors duration-200 hover:bg-[#F3F4F6] hover:text-[#111827] dark:hover:bg-gray-800 dark:hover:text-gray-100"
           >
             <Search size={20} strokeWidth={1.5} />
           </button>
