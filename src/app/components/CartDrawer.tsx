@@ -189,7 +189,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
             {/* Checkout button */}
             <button
-              onClick={() => alert("Redirecting to checkout...")}
+              onClick={() => alert("MAKASIH DAH MENCOBA MY WEB YAW :)")}
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#E60000] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-red-500/25 transition-all duration-300 hover:bg-[#CC0000] hover:shadow-xl hover:shadow-red-500/30 active:scale-[0.97]"
             >
               Proceed to Checkout

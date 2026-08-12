@@ -1,6 +1,8 @@
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
+import BentoGrid from "./components/BentoGrid";
 import ProductGrid from "./components/ProductGrid";
+import TestimonialsNewsletter from "./components/TestimonialsNewsletter";
 import Footer from "./components/Footer";
 
 export default async function Home(props: {
@@ -33,8 +35,14 @@ export default async function Home(props: {
           </div>
         </div>
 
+        {/* ── Bento Grid (Shop by Vibe) ────────────────── */}
+        <BentoGrid />
+
         {/* Product catalogue with category filter */}
         <ProductGrid searchQuery={q} />
+
+        {/* ── Testimonials & Newsletter ────────────────── */}
+        <TestimonialsNewsletter />
       </main>
 
       {/* ── Footer with brand philosophy ───────────────── */}
